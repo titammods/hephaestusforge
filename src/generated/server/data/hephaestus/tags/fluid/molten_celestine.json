@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "hephaestus:molten_celestine",
+      "required": false
+    },
+    {
+      "id": "hephaestus:flowing_molten_celestine",
+      "required": false
+    }
+  ]
+}

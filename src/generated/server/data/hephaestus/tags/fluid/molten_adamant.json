@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "hephaestus:molten_adamant",
+      "required": false
+    },
+    {
+      "id": "hephaestus:flowing_molten_adamant",
+      "required": false
+    }
+  ]
+}

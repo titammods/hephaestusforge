@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "hephaestus:molten_iesnium",
+      "required": false
+    },
+    {
+      "id": "hephaestus:flowing_molten_iesnium",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "hephaestus:molten_crystallized_alloy",
+      "required": false
+    },
+    {
+      "id": "hephaestus:flowing_molten_crystallized_alloy",
+      "required": false
+    }
+  ]
+}

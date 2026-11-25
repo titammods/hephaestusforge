@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "hephaestus:molten_xychorium",
+      "required": false
+    },
+    {
+      "id": "hephaestus:flowing_molten_xychorium",
+      "required": false
+    }
+  ]
+}

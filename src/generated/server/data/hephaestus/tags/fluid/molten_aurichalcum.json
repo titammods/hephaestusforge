@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "hephaestus:molten_aurichalcum",
+      "required": false
+    },
+    {
+      "id": "hephaestus:flowing_molten_aurichalcum",
+      "required": false
+    }
+  ]
+}

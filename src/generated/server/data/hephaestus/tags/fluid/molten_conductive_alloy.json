@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "hephaestus:molten_conductive_alloy",
+      "required": false
+    },
+    {
+      "id": "hephaestus:flowing_molten_conductive_alloy",
+      "required": false
+    }
+  ]
+}

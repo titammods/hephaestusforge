@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "hephaestus:molten_spirit_attuned",
+      "required": false
+    },
+    {
+      "id": "hephaestus:flowing_molten_spirit_attuned",
+      "required": false
+    }
+  ]
+}

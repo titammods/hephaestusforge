@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "hephaestus:molten_end_steel",
+      "required": false
+    },
+    {
+      "id": "hephaestus:flowing_molten_end_steel",
+      "required": false
+    }
+  ]
+}

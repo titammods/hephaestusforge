@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "hephaestus:molten_void_metal",
+      "required": false
+    },
+    {
+      "id": "hephaestus:flowing_molten_void_metal",
+      "required": false
+    }
+  ]
+}

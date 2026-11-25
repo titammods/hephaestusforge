@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "hephaestus:molten_dark_gem",
+      "required": false
+    },
+    {
+      "id": "hephaestus:flowing_molten_dark_gem",
+      "required": false
+    }
+  ]
+}

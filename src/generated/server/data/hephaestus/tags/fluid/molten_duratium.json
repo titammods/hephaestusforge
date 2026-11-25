@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "hephaestus:molten_duratium",
+      "required": false
+    },
+    {
+      "id": "hephaestus:flowing_molten_duratium",
+      "required": false
+    }
+  ]
+}

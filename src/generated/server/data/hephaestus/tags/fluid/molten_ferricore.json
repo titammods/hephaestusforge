@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "hephaestus:molten_ferricore",
+      "required": false
+    },
+    {
+      "id": "hephaestus:flowing_molten_ferricore",
+      "required": false
+    }
+  ]
+}

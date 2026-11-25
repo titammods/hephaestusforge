@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "hephaestus:molten_dragonsteel_ice",
+      "required": false
+    },
+    {
+      "id": "hephaestus:flowing_molten_dragonsteel_ice",
+      "required": false
+    }
+  ]
+}

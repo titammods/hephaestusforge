@@ -23,6 +23,7 @@ public class DataGenerators {
         var lookup = event.getLookupProvider();
 
         event.createProvider(ModBlockTagsProvider::new);
+        event.createProvider(ModFluidTagsProvider::new);
         event.createProvider((out, lk) -> ModLootTableProvider.create(out, lk));
 
         event.getGenerator().addProvider(true, new ModItemTagsProvider(output, lookup));

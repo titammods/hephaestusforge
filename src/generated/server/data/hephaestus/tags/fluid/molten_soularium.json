@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "hephaestus:molten_soularium",
+      "required": false
+    },
+    {
+      "id": "hephaestus:flowing_molten_soularium",
+      "required": false
+    }
+  ]
+}

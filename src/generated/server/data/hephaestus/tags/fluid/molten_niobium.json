@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "hephaestus:molten_niobium",
+      "required": false
+    },
+    {
+      "id": "hephaestus:flowing_molten_niobium",
+      "required": false
+    }
+  ]
+}

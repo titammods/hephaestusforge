@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "hephaestus:molten_redstone_alloy",
+      "required": false
+    },
+    {
+      "id": "hephaestus:flowing_molten_redstone_alloy",
+      "required": false
+    }
+  ]
+}
