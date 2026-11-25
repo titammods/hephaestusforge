@@ -41,9 +41,6 @@ public class BasinBlockEntity extends BlockEntity implements WorldlyContainer {
     public int renderTimer  = 0;
     public int ejectCooldown = 0;
     public int fillTarget    = 0;
-    private boolean drainable = false;
-    private long lastFillTime = 0;
-    private int lastAmount    = 0;
 
     @SuppressWarnings("removal")
     @Override
@@ -71,7 +68,7 @@ public class BasinBlockEntity extends BlockEntity implements WorldlyContainer {
     };
 
     @SuppressWarnings("removal")
-    public final FluidTank tank = new TransactionalFluidTank(10000, true, false) {
+    public final FluidTank tank = new TransactionalFluidTank(10000, true, true) {
 
         @Override
         public int fill(FluidStack resource, IFluidHandler.FluidAction action) {
@@ -93,22 +90,11 @@ public class BasinBlockEntity extends BlockEntity implements WorldlyContainer {
         }
 
         @Override
-        protected boolean canExtract() {
-            if (level == null || level.isClientSide()) return false;
-            if (renderTimer > 0 || !inventory.getStackInSlot(OUTPUT).isEmpty()) return false;
-            if (!drainable || fluid.isEmpty()) return false;
-            return findRecipe(inventory.getStackInSlot(CAST), fluid.getFluid(), fluid.getAmount()) == null;
-        }
-
-        @Override
         protected void onContentsChanged() {
-            int amount = fluid.getAmount();
-            if (amount > lastAmount) {
-                drainable = false;
-                if (level != null) lastFillTime = level.getGameTime();
+            if (fluid.isEmpty()) {
+                coolingTime = 0;
+                fillTarget  = 0;
             }
-            if (amount == 0) drainable = false;
-            lastAmount = amount;
             setChanged();
             if (level != null && !level.isClientSide()) {
                 level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_ALL);
@@ -122,11 +108,16 @@ public class BasinBlockEntity extends BlockEntity implements WorldlyContainer {
         @Override public int getTankCapacity(int t) { return tank.getTankCapacity(t); }
         @Override public boolean isFluidValid(int t, FluidStack stack) { return tank.isFluidValid(t, stack); }
         @Override public int fill(FluidStack resource, IFluidHandler.FluidAction action) { return tank.fill(resource, action); }
-        @Override public FluidStack drain(FluidStack resource, IFluidHandler.FluidAction action) { return FluidStack.EMPTY; }
-        @Override public FluidStack drain(int maxDrain, IFluidHandler.FluidAction action) { return FluidStack.EMPTY; }
+        @Override public FluidStack drain(FluidStack resource, IFluidHandler.FluidAction action) { return tank.drain(resource, action); }
+        @Override public FluidStack drain(int maxDrain, IFluidHandler.FluidAction action) { return tank.drain(maxDrain, action); }
     };
 
     public TransactionalFluidTank getFluidResourceHandler() { return (TransactionalFluidTank) tank; }
+
+    @SuppressWarnings("removal")
+    public boolean isCooling() {
+        return renderTimer > 0 || (coolingTime > 0 && fillTarget > 0 && tank.getFluidAmount() >= fillTarget);
+    }
 
     public BasinBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.BASIN.get(), pos, state);
@@ -186,8 +177,6 @@ public class BasinBlockEntity extends BlockEntity implements WorldlyContainer {
         ModRecipes.@Nullable CastingBasinRecipe matchedRecipe =
                 findRecipe(inventory.getStackInSlot(CAST), currentFluid.getFluid(), currentFluid.getAmount());
 
-        if (matchedRecipe == null && !drainable && level.getGameTime() - lastFillTime >= 20) drainable = true;
-
         if (matchedRecipe != null) {
             coolingTime++;
             if (coolingTime >= matchedRecipe.coolingTime()) {
@@ -202,8 +191,6 @@ public class BasinBlockEntity extends BlockEntity implements WorldlyContainer {
                 setChanged();
                 level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_ALL);
             }
-        } else {
-            coolingTime = 0;
         }
     }
 
@@ -271,8 +258,6 @@ public class BasinBlockEntity extends BlockEntity implements WorldlyContainer {
         inventory.setStackInSlot(OUTPUT, input.read("slot0", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY));
         inventory.setStackInSlot(CAST, input.read("cast", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY));
         tank.setFluid(input.read("tank", FluidStack.OPTIONAL_CODEC).orElse(FluidStack.EMPTY));
-        lastAmount = tank.getFluidAmount();
-        drainable  = false;
     }
 
     @Override

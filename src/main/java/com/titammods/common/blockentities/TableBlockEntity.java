@@ -76,7 +76,7 @@ public class TableBlockEntity extends BlockEntity implements net.minecraft.world
         @Override public boolean isItemValid(int slot, ItemStack stack) { return false; }
     };
     @SuppressWarnings("removal")
-    public final FluidTank tank = new TransactionalFluidTank(10000, true, false) {
+    public final FluidTank tank = new TransactionalFluidTank(10000, true, true) {
         @Override
         public int fill(FluidStack resource, IFluidHandler.FluidAction action) {
             if (!inventory.getStackInSlot(1).isEmpty() || renderTimer > 0) return 0;
@@ -97,6 +97,10 @@ public class TableBlockEntity extends BlockEntity implements net.minecraft.world
 
         @Override
         protected void onContentsChanged() {
+            if (fluid.isEmpty()) {
+                coolingTime = 0;
+                fillTarget  = 0;
+            }
             setChanged();
             if (level != null && !level.isClientSide()) {
                 level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_ALL);
@@ -110,11 +114,15 @@ public class TableBlockEntity extends BlockEntity implements net.minecraft.world
         @Override public int getTankCapacity(int t) { return tank.getTankCapacity(t); }
         @Override public boolean isFluidValid(int t, FluidStack stack) { return tank.isFluidValid(t, stack); }
         @Override public int fill(FluidStack resource, IFluidHandler.FluidAction action) { return tank.fill(resource, action); }
-        @Override public FluidStack drain(FluidStack resource, IFluidHandler.FluidAction action) { return FluidStack.EMPTY; }
-        @Override public FluidStack drain(int maxDrain, IFluidHandler.FluidAction action) { return FluidStack.EMPTY; }
+        @Override public FluidStack drain(FluidStack resource, IFluidHandler.FluidAction action) { return tank.drain(resource, action); }
+        @Override public FluidStack drain(int maxDrain, IFluidHandler.FluidAction action) { return tank.drain(maxDrain, action); }
     };
 
     public TransactionalFluidTank getFluidResourceHandler() { return (TransactionalFluidTank) tank; }
+
+    public boolean isCooling() {
+        return renderTimer > 0 || (coolingTime > 0 && fillTarget > 0 && tank.getFluidAmount() >= fillTarget);
+    }
 
     private static final int[] SLOTS_NONE   = new int[0];
     private static final int[] SLOTS_OUTPUT = new int[]{1};
@@ -224,8 +232,6 @@ public class TableBlockEntity extends BlockEntity implements net.minecraft.world
                 setChanged();
                 level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_ALL);
             }
-        } else {
-            coolingTime = 0;
         }
     }
 
