@@ -1,4 +1,4 @@
-// 26.1.2	2026-08-06T20:48:08.2261025	Tags for minecraft:item mod id hephaestus
+// 26.1.2	2026-11-25T18:17:02.1499268	Tags for minecraft:item mod id hephaestus
 359d2d1c9499d335182f79ba99f940baa1f5f608 data/c/tags/item/clumps.json
 f7fb8abea56f5ac727fdd0913463d457d7f0ef25 data/c/tags/item/clumps/aluminum.json
 9477f4352cbaa59994d23e6c6510d98f4c10f309 data/c/tags/item/clumps/bronze.json
@@ -62,7 +62,7 @@ d3a7e217d09991b426b37da6fad05b2ac000cdad data/c/tags/item/dirty_dusts/osmium.jso
 7586e70e5a7cdeda6c1dde5cf8947c0d0b8d9333 data/c/tags/item/dirty_dusts/silver.json
 3e925b9ac5a78e8bde07dddc8afcfcc63389998c data/c/tags/item/dirty_dusts/tin.json
 b2d7c35fa2bbc5366b70da6c7d6baf7aa2543599 data/c/tags/item/dirty_dusts/uranium.json
-f818bb7d36ea3411246b5ed89504a018b6011338 data/c/tags/item/dusts.json
+414eb0e082200e2a01bab25a94fc47fd4bd0ea61 data/c/tags/item/dusts.json
 35133e95f1c8fdd7a1c21afcc231fc0bffefb9a8 data/c/tags/item/dusts/aluminum.json
 35133e95f1c8fdd7a1c21afcc231fc0bffefb9a8 data/c/tags/item/dusts/bronze.json
 813103b4c4554a5f2ef3d26f1dc4d9fdb8c88e9b data/c/tags/item/dusts/cobalt.json
@@ -72,6 +72,7 @@ f818bb7d36ea3411246b5ed89504a018b6011338 data/c/tags/item/dusts.json
 35133e95f1c8fdd7a1c21afcc231fc0bffefb9a8 data/c/tags/item/dusts/electrum.json
 35133e95f1c8fdd7a1c21afcc231fc0bffefb9a8 data/c/tags/item/dusts/enderium.json
 35133e95f1c8fdd7a1c21afcc231fc0bffefb9a8 data/c/tags/item/dusts/gold.json
+f638018252b7dc3bbfffc6a95cb3de9ccfa80cd6 data/c/tags/item/dusts/hellforged.json
 35133e95f1c8fdd7a1c21afcc231fc0bffefb9a8 data/c/tags/item/dusts/invar.json
 35133e95f1c8fdd7a1c21afcc231fc0bffefb9a8 data/c/tags/item/dusts/iridium.json
 35133e95f1c8fdd7a1c21afcc231fc0bffefb9a8 data/c/tags/item/dusts/iron.json

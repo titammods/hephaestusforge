@@ -1,4 +1,4 @@
-// 26.1.2	2026-11-09T01:58:25.5502359	hephaestus recipes
+// 26.1.2	2026-11-25T18:17:02.1569673	hephaestus recipes
 371560adf3887729d8033475aeece05cb5addb4a data/hephaestus/advancement/recipes/misc/clear_glass.json
 2be6223ab48b7588c625c7ff1e50f83ee9003ec4 data/hephaestus/advancement/recipes/misc/clear_stained_glass.json
 1f1cc550746b01526ba38f599f42ba000f895ee4 data/hephaestus/advancement/recipes/misc/clear_tinted_glass.json
@@ -1044,7 +1044,10 @@ f42758483b59b5243b4e0f0b904a891244c22fc5 data/hephaestus/recipe/smeltery/melting
 89778f7a281baf29d6a93412c959d9386e776426 data/hephaestus/recipe/smeltery/melting/mysticalagradditions_compat/gem/supremium/gem.json
 c6bd8a52d5de25b2d2d00b56f1fe6aa00d5ed384 data/hephaestus/recipe/smeltery/melting/mysticalagradditions_compat/gem/tertium/gem.json
 b197f75a63c8cc0a9a9a8da9fdc57c07b8bf3ef2 data/hephaestus/recipe/smeltery/melting/neovitae_compat/metal/hellforged/block.json
+8315ba5adb02942d33b4a1bdd064742810e9f7de data/hephaestus/recipe/smeltery/melting/neovitae_compat/metal/hellforged/dust.json
 fafd06c64d8fcd64041366b540be40e3bf61f068 data/hephaestus/recipe/smeltery/melting/neovitae_compat/metal/hellforged/ingot.json
+0b2469990923ee85939470ccfeab698dffc784ae data/hephaestus/recipe/smeltery/melting/neovitae_compat/metal/hellforged/raw.json
+dbec703af06a4711ac0c4f58693c62b3bb71ca9f data/hephaestus/recipe/smeltery/melting/neovitae_compat/metal/hellforged/raw_block.json
 836afb9ea477e8fa40245eddc7763fc282d23430 data/hephaestus/recipe/smeltery/melting/nodeworks_compat/gem/celestine/gem.json
 c5e3a8b97da3d23892543c1e3c1b988d6ea485e1 data/hephaestus/recipe/smeltery/melting/occultism_compat/gem/spirit_attuned/block.json
 ae7656b000a91a3bebfdbfc1cf0ebec56665eeb4 data/hephaestus/recipe/smeltery/melting/occultism_compat/gem/spirit_attuned/gem.json

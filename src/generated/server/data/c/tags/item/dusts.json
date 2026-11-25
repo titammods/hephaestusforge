@@ -1,6 +1,10 @@
 {
   "values": [
     "hephaestus:cobalt_powder",
-    "hephaestus:steel_powder"
+    "hephaestus:steel_powder",
+    {
+      "id": "neovitae:hellforged_dust",
+      "required": false
+    }
   ]
 }

@@ -655,8 +655,8 @@ public class ModRecipeProvider extends RecipeProvider {
         String mod = "neovitae", prefix = "neovitae_compat/";
 
         registerMetal(moltenId(HephaestusFluids.Material.MOLTEN_HELLFORGED), 1600, "hellforged",
-                id(mod, "hellforged_block"), id(mod, "ingot_hellforged"), null,
-                null, null, null, null, null, prefix, cond);
+                id(mod, "hellforged_block"), id(mod, "ingot_hellforged"), id(mod, "raw_demonite"),
+                null, id(mod, "hellforged_dust"), null, null, null, prefix, cond);
     }
 
     private void registerNodeworksCompat() {

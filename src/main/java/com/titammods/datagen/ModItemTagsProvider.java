@@ -80,6 +80,10 @@ public class ModItemTagsProvider extends ItemTagsProvider {
             optional(dirtyDust, dirtyId);   optional(iTag("c","dirty_dusts/" + name), dirtyId);
             optional(shards,    shardId);   optional(iTag("c","shards/"      + name), shardId);
         }
+
+        Identifier hellforgedDust = Identifier.fromNamespaceAndPath("neovitae", "hellforged_dust");
+        optional(iTag("c", "dusts"), hellforgedDust);
+        optional(iTag("c", "dusts/hellforged"), hellforgedDust);
     }
 
     private void optional(net.minecraft.tags.TagKey<Item> tag, Identifier id) {
