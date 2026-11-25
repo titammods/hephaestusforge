@@ -1,4 +1,4 @@
-// 26.1.2	2026-11-25T18:17:02.1569673	hephaestus recipes
+// 26.1.2	2026-11-25T18:25:48.1432646	hephaestus recipes
 371560adf3887729d8033475aeece05cb5addb4a data/hephaestus/advancement/recipes/misc/clear_glass.json
 2be6223ab48b7588c625c7ff1e50f83ee9003ec4 data/hephaestus/advancement/recipes/misc/clear_stained_glass.json
 1f1cc550746b01526ba38f599f42ba000f895ee4 data/hephaestus/advancement/recipes/misc/clear_tinted_glass.json
@@ -820,7 +820,6 @@ ad6839b2c65defb1efc19e3df45f9d0910f05459 data/hephaestus/recipe/smeltery/melting
 2633fb6027aeae5de13634e426bd2e548fc12139 data/hephaestus/recipe/smeltery/melting/ftbmaterials_compat/metal/constantan/nugget.json
 079c23ce2b7366feb38e31d7f9037a7e14f486b4 data/hephaestus/recipe/smeltery/melting/ftbmaterials_compat/metal/constantan/plate.json
 04e4853ba760cb491edf0273f30a8cfe4b749aa6 data/hephaestus/recipe/smeltery/melting/ftbmaterials_compat/metal/constantan/rod.json
-fd0b75e5f2b9de2da5440a76749f2463940b0425 data/hephaestus/recipe/smeltery/melting/ftbmaterials_compat/metal/copper/dust.json
 747c1007fa5353a6d3007db1efe199514bb0a7f0 data/hephaestus/recipe/smeltery/melting/ftbmaterials_compat/metal/copper/gear.json
 68f33045e8c508cd46b8aed80ab0d5ee3196a20a data/hephaestus/recipe/smeltery/melting/ftbmaterials_compat/metal/copper/plate.json
 8463af6823e5f39c3cbe56fd4efda73caa0a2be5 data/hephaestus/recipe/smeltery/melting/ftbmaterials_compat/metal/copper/rod.json
@@ -831,7 +830,6 @@ a9df19481968cc0785be586084c745441146523b data/hephaestus/recipe/smeltery/melting
 d8ba810853102bb261756a3504fa9df69897dc3e data/hephaestus/recipe/smeltery/melting/ftbmaterials_compat/metal/electrum/nugget.json
 49e2bb00bf12ba83d3d9551317abc7c9f3816caf data/hephaestus/recipe/smeltery/melting/ftbmaterials_compat/metal/electrum/plate.json
 d94a02daf3a47b8ef104f11495a3f35a2f3e4928 data/hephaestus/recipe/smeltery/melting/ftbmaterials_compat/metal/electrum/rod.json
-528a9c74e55b631e168e812c5fc85c8f00175481 data/hephaestus/recipe/smeltery/melting/ftbmaterials_compat/metal/gold/dust.json
 255eca128028f4d4400d140485cb090fe5f3a6dd data/hephaestus/recipe/smeltery/melting/ftbmaterials_compat/metal/gold/gear.json
 d504ebd9439f8b96907c7ca7494f228fc926e2a6 data/hephaestus/recipe/smeltery/melting/ftbmaterials_compat/metal/gold/plate.json
 3c721ca838f0ea35dda3ac476ff0874c388cbaf9 data/hephaestus/recipe/smeltery/melting/ftbmaterials_compat/metal/gold/rod.json
@@ -851,7 +849,6 @@ d4951c75eea7e84c315e09d9808cafd79c57744f data/hephaestus/recipe/smeltery/melting
 cc08fbb2b2beeb5dc84abddfaf7edbc3bbd5b505 data/hephaestus/recipe/smeltery/melting/ftbmaterials_compat/metal/iridium/raw.json
 bc8b81614fbc2030ade5b49f93fb85751e7409c1 data/hephaestus/recipe/smeltery/melting/ftbmaterials_compat/metal/iridium/raw_block.json
 3dec3827d1896850f73a0a0b39c65dad774e7a10 data/hephaestus/recipe/smeltery/melting/ftbmaterials_compat/metal/iridium/rod.json
-59c0567b798cf23793c8a43b3d32704f282097d5 data/hephaestus/recipe/smeltery/melting/ftbmaterials_compat/metal/iron/dust.json
 bfbc35b26652a26416e01f0653fa885bed77fb33 data/hephaestus/recipe/smeltery/melting/ftbmaterials_compat/metal/iron/gear.json
 a1cfb878b473ed23c9d2fad62af004d08a67fd96 data/hephaestus/recipe/smeltery/melting/ftbmaterials_compat/metal/iron/plate.json
 a868754b99940a268ea5d60774d0a85620f5f8c7 data/hephaestus/recipe/smeltery/melting/ftbmaterials_compat/metal/iron/rod.json
@@ -864,7 +861,6 @@ a6ef31617901d284031b512d217bafd4d6d79f6f data/hephaestus/recipe/smeltery/melting
 9d1d435da16ca806e06d2afe27812bc195d24068 data/hephaestus/recipe/smeltery/melting/ftbmaterials_compat/metal/lead/raw.json
 959ab6a9ff5bccf59c05557403b41e6c1fd8d1cd data/hephaestus/recipe/smeltery/melting/ftbmaterials_compat/metal/lead/raw_block.json
 ff24273108fc9315ba2addd884a886f1cd0ac526 data/hephaestus/recipe/smeltery/melting/ftbmaterials_compat/metal/lead/rod.json
-49839e42708293806dd0dd126e37a83c7358a2d1 data/hephaestus/recipe/smeltery/melting/ftbmaterials_compat/metal/netherite/dust.json
 fcc801309a98f94602279be70cdb8aaf02dbea75 data/hephaestus/recipe/smeltery/melting/ftbmaterials_compat/metal/netherite/gear.json
 95d9424d90aef7efbf292db68dd35ac5bbd2067f data/hephaestus/recipe/smeltery/melting/ftbmaterials_compat/metal/netherite/nugget.json
 91b7a786ec2bac79f2f3c319f31f160f66f98c36 data/hephaestus/recipe/smeltery/melting/ftbmaterials_compat/metal/netherite/plate.json
@@ -946,6 +942,7 @@ a469f5869a91105bc2619c6b37183ad9bc655006 data/hephaestus/recipe/smeltery/melting
 0a9b7fcd205630dd2ce5354eab26890d6d58d046 data/hephaestus/recipe/smeltery/melting/gem/amethyst/block.json
 4c730be00d7c29dd857657a5a5a5d670be7d133e data/hephaestus/recipe/smeltery/melting/gem/amethyst/gem.json
 c2e5dc56334e980359e1e1c16bb18fb8906b5336 data/hephaestus/recipe/smeltery/melting/gem/diamond/block.json
+82ffc65c81f70e2af3473c0e9a83cd2de07d9d4c data/hephaestus/recipe/smeltery/melting/gem/diamond/dust.json
 b43c7ffe18ee7d4ab9a5ce90cdd129744a593391 data/hephaestus/recipe/smeltery/melting/gem/diamond/gem.json
 e483f5c23b1d872aefa301e985b5364e996e3e7f data/hephaestus/recipe/smeltery/melting/gem/emerald/block.json
 f5de3fde854858b4e7cf163cd71b8c50ed32fade data/hephaestus/recipe/smeltery/melting/gem/emerald/gem.json
@@ -983,20 +980,25 @@ dc7974acc8e9bdbb413534389c27ace79a72cbf6 data/hephaestus/recipe/smeltery/melting
 d272a853bb98da14ad3a6e8f1999c33f9fcf0c78 data/hephaestus/recipe/smeltery/melting/metal/cobalt/raw.json
 a4340513502f76eb98bf70eb96a7b61b5cd88058 data/hephaestus/recipe/smeltery/melting/metal/cobalt/raw_block.json
 ecdaabf47fbd5ed3625c0584cdae11d80553b3d5 data/hephaestus/recipe/smeltery/melting/metal/copper/block.json
+0ad4ee20ea75920229d643d10bf3132e00ead9f5 data/hephaestus/recipe/smeltery/melting/metal/copper/dust.json
 2f3dec9e5a2c83c9e381bcaa61fab72c4d04f737 data/hephaestus/recipe/smeltery/melting/metal/copper/ingot.json
+a5e3e07abbb9f38ac21e8084806d9bd0d71c71bc data/hephaestus/recipe/smeltery/melting/metal/copper/nugget.json
 09c2e499107642da5c831b5070fb8a4b4b171642 data/hephaestus/recipe/smeltery/melting/metal/copper/raw.json
 747afb2b00326b8fcaa1303b75935f311ad13e75 data/hephaestus/recipe/smeltery/melting/metal/copper/raw_block.json
 fe293051909e133b6b99afe8d3ceae5110608ca0 data/hephaestus/recipe/smeltery/melting/metal/gold/block.json
+2b0852d7c49056d90ad2991d85ab90696dfb0435 data/hephaestus/recipe/smeltery/melting/metal/gold/dust.json
 1cbfc1f79baf303fc38199945b5cda5caf6db528 data/hephaestus/recipe/smeltery/melting/metal/gold/ingot.json
 f8b27f262bf01dcd7f4224b73fecab3ab7034bc2 data/hephaestus/recipe/smeltery/melting/metal/gold/nugget.json
 ffe697ddef42f0f221d57f195092dbdfee9844d2 data/hephaestus/recipe/smeltery/melting/metal/gold/raw.json
 72f5bb0d38dd4bb88ffde66e589dcf200b1c9977 data/hephaestus/recipe/smeltery/melting/metal/gold/raw_block.json
 ac0499bf94c5f9631ceb100dc439905325a2cc1e data/hephaestus/recipe/smeltery/melting/metal/iron/block.json
+8d5980c667752ca50906f3a19ed90c5d0a153352 data/hephaestus/recipe/smeltery/melting/metal/iron/dust.json
 0380c482f19b8400808c054827ce124486d49887 data/hephaestus/recipe/smeltery/melting/metal/iron/ingot.json
 e967b4dfbb3885791540d6557bd63adb350893bc data/hephaestus/recipe/smeltery/melting/metal/iron/nugget.json
 8918abc0d5a89bd040ddcce3533a57a2b5d65554 data/hephaestus/recipe/smeltery/melting/metal/iron/raw.json
 79f2ba984146863c2cb936a8eea3cf837e26440f data/hephaestus/recipe/smeltery/melting/metal/iron/raw_block.json
 b6794301ab658159c38ef0ec0aeb3b1504adf7ee data/hephaestus/recipe/smeltery/melting/metal/netherite/block.json
+f6dfe94e39e9a69f44ca72d024aa74a31784da8f data/hephaestus/recipe/smeltery/melting/metal/netherite/dust.json
 388b26bf8335113854e45f6e355a2403a4683c54 data/hephaestus/recipe/smeltery/melting/metal/netherite/ingot.json
 f849821cb70be1e00ded7dad3ad531567c606860 data/hephaestus/recipe/smeltery/melting/metal/steel/block.json
 50ae0a7bbe0b5122aec73051e0cda4f188598cbd data/hephaestus/recipe/smeltery/melting/metal/steel/dust.json

@@ -21,6 +21,8 @@ import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.common.conditions.ICondition;
 import net.neoforged.neoforge.common.conditions.ModLoadedCondition;
+import net.neoforged.neoforge.common.conditions.NotCondition;
+import net.neoforged.neoforge.common.conditions.TagEmptyCondition;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.recipes.SimpleCookingRecipeBuilder;
@@ -60,6 +62,8 @@ public class ModRecipeProvider extends RecipeProvider {
         registerGem(ModFluids.MOLTEN_EMERALD.source.get(),  1200, "emerald", "storage_blocks/emerald", "gems/emerald",  Items.EMERALD_BLOCK,  Items.EMERALD);
         registerGem(ModFluids.MOLTEN_AMETHYST.source.get(), 1000, "amethyst", "", "gems/amethyst", Items.AMETHYST_BLOCK, Items.AMETHYST_SHARD, 360);
         registerGem(ModFluids.MOLTEN_QUARTZ.source.get(),    800, "quartz", "", "gems/quartz",   Items.QUARTZ_BLOCK,   Items.QUARTZ, 360);
+
+        registerCommonTagMelting();
 
         registerAllTheOresCompat();
         registerFtbMaterialsCompat();
@@ -370,6 +374,26 @@ public class ModRecipeProvider extends RecipeProvider {
                         Identifier.fromNamespaceAndPath(TitamMods.MODID, "seared_ladder")));
     }
 
+    private void registerCommonTagMelting() {
+        int bt = 100;
+        Identifier copper    = moltenId(HephaestusFluids.Material.MOLTEN_COPPER);
+        Identifier iron      = moltenId(HephaestusFluids.Material.MOLTEN_IRON);
+        Identifier gold      = moltenId(HephaestusFluids.Material.MOLTEN_GOLD);
+        Identifier netherite = moltenId(HephaestusFluids.Material.MOLTEN_NETHERITE);
+        Identifier diamond   = fluidId(ModFluids.MOLTEN_DIAMOND.source.get());
+
+        addMeltingTag("dusts/copper",    copper,     90,  900, bt,     "metal/copper/dust",    tagPresent("dusts/copper"));
+        addMeltingTag("dusts/iron",      iron,       90,  900, bt,     "metal/iron/dust",      tagPresent("dusts/iron"));
+        addMeltingTag("dusts/gold",      gold,       90,  900, bt,     "metal/gold/dust",      tagPresent("dusts/gold"));
+        addMeltingTag("dusts/netherite", netherite,  90, 2000, bt,     "metal/netherite/dust", tagPresent("dusts/netherite"));
+        addMeltingTag("dusts/diamond",   diamond,    90, 1400, 120,    "gem/diamond/dust",     tagPresent("dusts/diamond"));
+        addMeltingTag("nuggets/copper",  copper,     10,  900, bt / 3, "metal/copper/nugget",  tagPresent("nuggets/copper"));
+    }
+
+    private static ICondition tagPresent(String path) {
+        return new NotCondition(new TagEmptyCondition<>(ItemTags.create(Identifier.fromNamespaceAndPath("c", path))));
+    }
+
     private void registerAllTheOresCompat() {
         ICondition cond = new ModLoadedCondition("alltheores");
         String prefix = "alltheores_compat/";
@@ -427,7 +451,6 @@ public class ModRecipeProvider extends RecipeProvider {
             Identifier fluid = moltenId(HephaestusFluids.Material.valueOf("MOLTEN_" + name.toUpperCase()));
             String path = prefix + "metal/" + name + "/";
 
-            addMeltingTag("dusts/"  + name, fluid,  90, 900, bt,     path + "dust",  cond);
             addMeltingTag("plates/" + name, fluid,  90, 900, bt,     path + "plate", cond);
             addMeltingTag("gears/"  + name, fluid, 360, 900, bt * 2, path + "gear",  cond);
             addMeltingTag("rods/"   + name, fluid,  45, 900, bt / 2, path + "rod",   cond);
@@ -449,7 +472,6 @@ public class ModRecipeProvider extends RecipeProvider {
         Identifier netherite = moltenId(HephaestusFluids.Material.MOLTEN_NETHERITE);
         String netheritePath = prefix + "metal/netherite/";
         addMeltingTag("nuggets/netherite", netherite,  10, 2000, bt / 3, netheritePath + "nugget", cond);
-        addMeltingTag("dusts/netherite",   netherite,  90, 2000, bt,     netheritePath + "dust",   cond);
         addMeltingTag("plates/netherite",  netherite,  90, 2000, bt,     netheritePath + "plate",  cond);
         addMeltingTag("gears/netherite",   netherite, 360, 2000, bt * 2, netheritePath + "gear",   cond);
         addMeltingTag("rods/netherite",    netherite,  45, 2000, bt / 2, netheritePath + "rod",    cond);

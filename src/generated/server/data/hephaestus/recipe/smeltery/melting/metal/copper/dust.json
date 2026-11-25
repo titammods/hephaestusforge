@@ -1,8 +1,11 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:mod_loaded",
-      "modid": "ftbmaterials"
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:dusts/copper"
+      }
     }
   ],
   "type": "hephaestus:melting",
@@ -10,10 +13,10 @@
     "amount": 50,
     "id": "minecraft:lava"
   },
-  "ingredient": "#c:dusts/iron",
+  "ingredient": "#c:dusts/copper",
   "result": {
     "amount": 90,
-    "id": "hephaestus:molten_iron"
+    "id": "hephaestus:molten_copper"
   },
   "temperature": 900,
   "time": 100
