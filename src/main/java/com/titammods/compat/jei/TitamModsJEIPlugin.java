@@ -7,6 +7,7 @@ import com.titammods.setup.ModRecipes;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.registration.IModIngredientRegistration;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
@@ -102,6 +103,11 @@ public class TitamModsJEIPlugin implements IModPlugin {
     }
 
     @SuppressWarnings("removal")
+    @Override
+    public void registerGuiHandlers(IGuiHandlerRegistration registration) {
+        HephaestusGuiHandlers.register(registration);
+    }
+
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
         registration.addRecipeCatalyst(

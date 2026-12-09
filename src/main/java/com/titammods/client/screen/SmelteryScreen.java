@@ -10,6 +10,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
@@ -17,6 +18,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.level.material.FluidState;
 import net.neoforged.neoforge.fluids.FluidStack;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
@@ -453,6 +455,44 @@ public class SmelteryScreen extends AbstractContainerScreen<SmelteryMenu> {
                     .withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
         }
         return tips;
+    }
+
+    public List<Rect2i> getSidePanelAreas() {
+        if (getVisRows() <= 0) return List.of();
+        return List.of(new Rect2i(panelX(), panelY(), panelW(), panelH()));
+    }
+
+    public @Nullable HoveredFluid getHoveredFluid(double mouseX, double mouseY) {
+        if (blockEntity == null) return null;
+        int tankX = leftPos + 8, tankY = topPos + 16, tankW = 106, tankH = 106;
+        if (mouseX >= tankX && mouseX < tankX + tankW && mouseY >= tankY && mouseY < tankY + tankH) {
+            List<FluidStack> fluids = blockEntity.fluidTank.getFluids();
+            int cap = blockEntity.fluidTank.getCapacity();
+            if (cap <= 0 || fluids.isEmpty()) return null;
+            int[] heights = calcLiquidHeights(fluids, cap, tankH, 3);
+            int currentY = tankY + tankH;
+            for (int i = 0; i < fluids.size(); i++) {
+                currentY -= heights[i];
+                if (mouseY >= currentY && mouseY < currentY + heights[i]) {
+                    return new HoveredFluid(fluids.get(i), tankX, currentY, tankW, heights[i]);
+                }
+            }
+            return null;
+        }
+        if (isOverFuel(mouseX, mouseY) && blockEntity.energyCapacity <= 0 && !blockEntity.currentFuel.isEmpty()) {
+            return new HoveredFluid(blockEntity.currentFuel, leftPos + 152, topPos + 32, 16, 90);
+        }
+        return null;
+    }
+
+    public @Nullable Rect2i getHoveredEnergyArea(double mouseX, double mouseY) {
+        if (blockEntity == null || blockEntity.energyCapacity <= 0 || !isOverFuel(mouseX, mouseY)) return null;
+        return new Rect2i(leftPos + 152, topPos + 32, 16, 90);
+    }
+
+    private boolean isOverFuel(double mouseX, double mouseY) {
+        int fuelX = leftPos + 152, fuelY = topPos + 32;
+        return mouseX >= fuelX && mouseX < fuelX + 16 && mouseY >= fuelY && mouseY < fuelY + 90;
     }
 
     private int[] calcLiquidHeights(List<FluidStack> fluids, int cap, int height, int min) {

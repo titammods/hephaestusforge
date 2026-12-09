@@ -21,6 +21,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 
 import java.util.ArrayList;
 import java.util.List;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 
 public class MelterScreen extends AbstractContainerScreen<MelterMenu> {
@@ -228,4 +229,21 @@ public class MelterScreen extends AbstractContainerScreen<MelterMenu> {
             graphics.fill(x, y, x + w, y + h, 0xD23399FF);
         }
     }
+
+    public @Nullable HoveredFluid getHoveredFluid(double mouseX, double mouseY) {
+        int tankX = leftPos + 90, tankY = topPos + 16;
+        if (mouseX >= tankX && mouseX < tankX + 52 && mouseY >= tankY && mouseY < tankY + 52) {
+            FluidStack fluid = getMenu().getBlockEntity().tank.getFluid();
+            return fluid.isEmpty() ? null : new HoveredFluid(fluid, tankX, tankY, 52, 52);
+        }
+        int fuelX = leftPos + 152, fuelY = topPos + 31;
+        if (mouseX >= fuelX && mouseX < fuelX + 14 && mouseY >= fuelY && mouseY < fuelY + 38
+                && minecraft != null && minecraft.level != null
+                && minecraft.level.getBlockEntity(getMenu().getBlockEntity().getBlockPos().below()) instanceof SearedTankBlockEntity fuelBE) {
+            FluidStack fuel = fuelBE.getFluidTank().getFluid();
+            return fuel.isEmpty() ? null : new HoveredFluid(fuel.copy(), fuelX, fuelY, 14, 38);
+        }
+        return null;
+    }
+
 }
