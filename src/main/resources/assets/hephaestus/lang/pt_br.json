@@ -276,7 +276,7 @@
   "gui.hephaestus.melting.no_fuel": "Sem combustível",
   "gui.hephaestus.melting.no_tank": "Sem tanque de combustível",
   "gui.hephaestus.tank.bucket.auto.title": "Encher/esvaziar automaticamente",
-  "gui.hephaestus.shift_hint": "[Shift] para detalhes",
+  "gui.hephaestus.shift_hint": "[%s] para detalhes",
   "gui.hephaestus.tank_free": "Livre: %s mB",
   "gui.hephaestus.entity_melting": "Derretimento de entidade",
   "gui.hephaestus.entity_melting.per_heart": "%s♥ por acerto",

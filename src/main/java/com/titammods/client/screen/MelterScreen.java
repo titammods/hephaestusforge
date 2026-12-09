@@ -3,6 +3,7 @@ package com.titammods.client.screen;
 import com.titammods.TitamMods;
 import com.titammods.common.blockentities.SearedTankBlockEntity;
 import com.titammods.menu.MelterMenu;
+import com.titammods.titamlib.tooltip.TooltipKey;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -120,7 +121,7 @@ public class MelterScreen extends AbstractContainerScreen<MelterMenu> {
                     tooltip.add(Component.translatable("gui.hephaestus.tank_free", free)
                             .withStyle(ChatFormatting.DARK_GRAY));
                 } else {
-                    tooltip.add(Component.translatable("gui.hephaestus.shift_hint")
+                    tooltip.add(TooltipKey.SHIFT.hint("gui.hephaestus.shift_hint").copy()
                             .withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
                 }
                 graphics.setComponentTooltipForNextFrame(this.font, tooltip, mouseX, mouseY);

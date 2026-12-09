@@ -3,6 +3,7 @@ package com.titammods.client.screen;
 import com.titammods.TitamMods;
 import com.titammods.common.blockentities.SmelteryControllerBlockEntity;
 import com.titammods.menu.SmelteryMenu;
+import com.titammods.titamlib.tooltip.TooltipKey;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -255,7 +256,7 @@ public class SmelteryScreen extends AbstractContainerScreen<SmelteryMenu> {
                         tips.add(Component.translatable("gui.hephaestus.tank_free", free)
                                 .withStyle(ChatFormatting.DARK_GRAY));
                     } else {
-                        tips.add(Component.translatable("gui.hephaestus.shift_hint")
+                        tips.add(TooltipKey.SHIFT.hint("gui.hephaestus.shift_hint").copy()
                                 .withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
                     }
                     graphics.setComponentTooltipForNextFrame(font, tips, mx, my);
@@ -447,7 +448,7 @@ public class SmelteryScreen extends AbstractContainerScreen<SmelteryMenu> {
         } else {
             tips.add(Component.translatable("gui.hephaestus.fluid_amount", amt, totalCap)
                     .withStyle(ChatFormatting.GRAY));
-            tips.add(Component.translatable("gui.hephaestus.shift_hint")
+            tips.add(TooltipKey.SHIFT.hint("gui.hephaestus.shift_hint").copy()
                     .withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
         }
         return tips;

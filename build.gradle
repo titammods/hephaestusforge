@@ -69,6 +69,11 @@ neoForge {
 }
 
 repositories {
+    mavenLocal {
+        content {
+            includeGroup "com.titammods"
+        }
+    }
     maven {
         url = "https://maven.theillusivec4.top/"
     }
@@ -99,6 +104,8 @@ repositories {
 }
 
 dependencies {
+    implementation "com.titammods:titamlib:${titamlib_version}"
+
     compileOnly "mezz.jei:jei-26.1.2-neoforge-api:${jei_version}"
     runtimeOnly "mezz.jei:jei-26.1.2-neoforge:${jei_version}"
 
@@ -114,7 +121,8 @@ tasks.withType(ProcessResources).configureEach {
             minecraft_version   : minecraft_version,
             neoforge_version    : neoforge_version,
             mod_id              : mod_id,
-            mod_version         : mod_version
+            mod_version         : mod_version,
+            titamlib_version    : titamlib_version
     ]
     inputs.properties replaceProperties
 

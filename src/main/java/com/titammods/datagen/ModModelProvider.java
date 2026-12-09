@@ -4,23 +4,24 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.titammods.TitamMods;
 import com.titammods.registry.HephaestusFluids;
-import net.minecraft.data.CachedOutput;
-import net.minecraft.data.DataProvider;
+import com.titammods.titamlib.datagen.DataJson;
+import com.titammods.titamlib.datagen.JsonProvider;
 import net.minecraft.data.PackOutput;
-import net.minecraft.resources.Identifier;
 
-import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.CompletableFuture;
 
-public class ModModelProvider implements DataProvider {
+public class ModModelProvider extends JsonProvider {
+
+    private static final String BLOCK_MODELS = "models/block";
+    private static final String ITEM_MODELS = "models/item";
+    private static final String BLOCKSTATES = "blockstates";
+    private static final String ITEMS = "items";
 
     private static final Map<String, String> BLOCK_TEX = Map.ofEntries(
             Map.entry("cobalt_block",           "block/ores/cobalt_block"),
-            Map.entry("raw_cobalt_block",        "block/ores/raw_cobalt_block"),
-            Map.entry("steel_block",             "block/ores/steel_block"),
+            Map.entry("raw_cobalt_block",       "block/ores/raw_cobalt_block"),
+            Map.entry("steel_block",            "block/ores/steel_block"),
             Map.entry("seared_stone",           "block/smeltery/seared/stone"),
             Map.entry("seared_cobble",          "block/smeltery/seared/cobble"),
             Map.entry("seared_paver",           "block/smeltery/seared/paver"),
@@ -57,14 +58,10 @@ public class ModModelProvider implements DataProvider {
             "seared_fuel_tank",  "block/smeltery/tank/fuel_tank"
     );
 
-    private static final Map<String, String> MOD_FLUID_STILL = Map.of(
-            "molten_cobalt",   "molten_cobalt",
-            "molten_quartz",   "molten_quartz",
-            "molten_diamond",  "molten_diamond",
-            "molten_emerald",  "molten_emerald",
-            "molten_amethyst", "molten_amethyst",
-            "molten_blaze",    "molten_blaze"
-    );
+    private static final String[] MOD_FLUIDS = {
+            "molten_cobalt", "molten_quartz", "molten_diamond",
+            "molten_emerald", "molten_amethyst", "molten_blaze"
+    };
 
     private static final String[] COMPLEX_BLOCKS = {
             "seared_melter",
@@ -78,530 +75,265 @@ public class ModModelProvider implements DataProvider {
             "seared_energy_port",
     };
 
-    private final PackOutput.PathProvider modelBlockPath;
-    private final PackOutput.PathProvider modelItemPath;
-    private final PackOutput.PathProvider blockstatePath;
-    private final PackOutput.PathProvider itemPath;
-    private final PackOutput.PathProvider atlasPath;
+    private static final String[] SEARED_VARIANTS = {
+            "stone", "cobble", "paver", "bricks", "cracked_bricks", "fancy_bricks",
+            "triangle_bricks", "creeper", "road", "small_bricks", "square_bricks", "tile"
+    };
 
     public ModModelProvider(PackOutput output) {
-        this.modelBlockPath = output.createPathProvider(PackOutput.Target.RESOURCE_PACK, "models/block");
-        this.modelItemPath  = output.createPathProvider(PackOutput.Target.RESOURCE_PACK, "models/item");
-        this.blockstatePath = output.createPathProvider(PackOutput.Target.RESOURCE_PACK, "blockstates");
-        this.itemPath       = output.createPathProvider(PackOutput.Target.RESOURCE_PACK, "items");
-        this.atlasPath      = output.createPathProvider(PackOutput.Target.RESOURCE_PACK, "atlases");
+        super(output, TitamMods.MODID, "Hephaestus Models");
     }
 
     @Override
-    public CompletableFuture<?> run(CachedOutput cache) {
-        List<CompletableFuture<?>> futures = new ArrayList<>();
-
-        futures.add(save(cache, fluidAtlas(),
-                atlasPath.json(Identifier.fromNamespaceAndPath(TitamMods.MODID, "blocks"))));
+    protected void gather() {
+        assets("atlases", "blocks", fluidAtlas());
 
         for (var entry : TANK_MODELS.entrySet()) {
-            String name      = entry.getKey();
-            String modelPath = entry.getValue();
-            Identifier id = id(name);
-            futures.add(save(cache, tankBlockstate(modelPath),       blockstatePath.json(id)));
-            futures.add(save(cache, tankClientItem(name, modelPath), itemPath.json(id)));
+            assets(BLOCKSTATES, entry.getKey(), tankBlockstate(entry.getValue()));
+            assets(ITEMS, entry.getKey(), tankClientItem(entry.getValue()));
         }
 
         for (String name : COMPLEX_BLOCKS) {
-            futures.add(save(cache, complexBlockClientItem(name), itemPath.json(id(name))));
+            assets(ITEMS, name, DataJson.clientModel(ref("item/" + name)));
         }
 
         for (var e : BLOCK_TEX.entrySet()) {
-            Identifier id = id(e.getKey());
-            futures.add(save(cache, blockModel(e.getValue()),    modelBlockPath.json(id)));
-            futures.add(save(cache, blockstate(e.getKey()),      blockstatePath.json(id)));
-            futures.add(save(cache, blockClientItem(e.getKey()), itemPath.json(id)));
+            String name = e.getKey();
+            assets(BLOCK_MODELS, name, DataJson.model("minecraft:block/cube_all", Map.of("all", ref(e.getValue()))));
+            assets(BLOCKSTATES, name, blockstate(name));
+            assets(ITEMS, name, DataJson.clientModel(ref("block/" + name)));
         }
 
         for (var e : GLASS_TEX.entrySet()) {
             String name = e.getKey();
-            String tex  = e.getValue();
-            Identifier id = id(name);
-            futures.add(save(cache, glassBlockModel(tex),  modelBlockPath.json(id)));
-            futures.add(save(cache, glassItemModel(name, tex), modelItemPath.json(id)));
-            futures.add(save(cache, blockstate(name),       blockstatePath.json(id)));
-            futures.add(save(cache, glassClientItem(name),  itemPath.json(id)));
+            String tex = ref(e.getValue());
+            JsonObject glass = DataJson.model("minecraft:block/glass", Map.of("all", tex));
+            glass.addProperty("ambientocclusion", false);
+            assets(BLOCK_MODELS, name, glass);
+            assets(ITEM_MODELS, name, DataJson.layeredModel("minecraft:item/generated", List.of(tex)));
+            assets(BLOCKSTATES, name, blockstate(name));
+            assets(ITEMS, name, DataJson.clientModel(ref("item/" + name)));
         }
 
         for (String name : FLAT_ITEMS) {
-            Identifier id = id(name);
-            futures.add(save(cache, flatItemModel(name),  modelItemPath.json(id)));
-            futures.add(save(cache, flatClientItem(name), itemPath.json(id)));
+            assets(ITEM_MODELS, name, DataJson.layeredModel("minecraft:item/generated", List.of(ref("item/" + name))));
+            assets(ITEMS, name, DataJson.clientModel(ref("item/" + name)));
         }
 
         for (HephaestusFluids.Material mat : HephaestusFluids.Material.values()) {
-            String fluidReg   = "molten_" + mat.name;
-            String blockName  = fluidReg + "_block";
-            String bucketName = fluidReg + "_bucket";
-
-            futures.add(save(cache, blockstate(blockName), blockstatePath.json(id(blockName))));
-            futures.add(save(cache, fluidContainerItem(fluidReg), itemPath.json(id(bucketName))));
+            fluid("molten_" + mat.name);
         }
 
-        for (var e : MOD_FLUID_STILL.entrySet()) {
-            String name       = e.getKey();
-            String blockName  = name + "_block";
-            String bucketName = name + "_bucket";
-
-            futures.add(save(cache, blockstate(blockName), blockstatePath.json(id(blockName))));
-            futures.add(save(cache, fluidContainerItem(name), itemPath.json(id(bucketName))));
+        for (String name : MOD_FLUIDS) {
+            fluid(name);
         }
 
+        searedLadder();
 
-        futures.addAll(searedLadder(cache));
-        futures.addAll(searedStairs(cache, "seared_stone_stairs", "hephaestus:block/smeltery/seared/stone"));
-        futures.addAll(searedStairs(cache, "seared_cobble_stairs", "hephaestus:block/smeltery/seared/cobble"));
-        futures.addAll(searedStairs(cache, "seared_paver_stairs", "hephaestus:block/smeltery/seared/paver"));
-        futures.addAll(searedStairs(cache, "seared_bricks_stairs", "hephaestus:block/smeltery/seared/bricks"));
-        futures.addAll(searedStairs(cache, "seared_cracked_bricks_stairs", "hephaestus:block/smeltery/seared/cracked_bricks"));
-        futures.addAll(searedStairs(cache, "seared_fancy_bricks_stairs", "hephaestus:block/smeltery/seared/fancy_bricks"));
-        futures.addAll(searedStairs(cache, "seared_triangle_bricks_stairs", "hephaestus:block/smeltery/seared/triangle_bricks"));
-        futures.addAll(searedStairs(cache, "seared_creeper_stairs", "hephaestus:block/smeltery/seared/creeper"));
-        futures.addAll(searedStairs(cache, "seared_road_stairs", "hephaestus:block/smeltery/seared/road"));
-        futures.addAll(searedStairs(cache, "seared_small_bricks_stairs", "hephaestus:block/smeltery/seared/small_bricks"));
-        futures.addAll(searedStairs(cache, "seared_square_bricks_stairs", "hephaestus:block/smeltery/seared/square_bricks"));
-        futures.addAll(searedStairs(cache, "seared_tile_stairs", "hephaestus:block/smeltery/seared/tile"));
-
-        futures.addAll(searedSlab(cache, "seared_stone_slab", "hephaestus:block/smeltery/seared/stone", "hephaestus:block/seared_stone"));
-        futures.addAll(searedSlab(cache, "seared_cobble_slab", "hephaestus:block/smeltery/seared/cobble", "hephaestus:block/seared_cobble"));
-        futures.addAll(searedSlab(cache, "seared_paver_slab", "hephaestus:block/smeltery/seared/paver", "hephaestus:block/seared_paver"));
-        futures.addAll(searedSlab(cache, "seared_bricks_slab", "hephaestus:block/smeltery/seared/bricks", "hephaestus:block/seared_bricks"));
-        futures.addAll(searedSlab(cache, "seared_cracked_bricks_slab", "hephaestus:block/smeltery/seared/cracked_bricks", "hephaestus:block/seared_cracked_bricks"));
-        futures.addAll(searedSlab(cache, "seared_fancy_bricks_slab", "hephaestus:block/smeltery/seared/fancy_bricks", "hephaestus:block/seared_fancy_bricks"));
-        futures.addAll(searedSlab(cache, "seared_triangle_bricks_slab", "hephaestus:block/smeltery/seared/triangle_bricks", "hephaestus:block/seared_triangle_bricks"));
-        futures.addAll(searedSlab(cache, "seared_creeper_slab", "hephaestus:block/smeltery/seared/creeper", "hephaestus:block/seared_creeper"));
-        futures.addAll(searedSlab(cache, "seared_road_slab", "hephaestus:block/smeltery/seared/road", "hephaestus:block/seared_road"));
-        futures.addAll(searedSlab(cache, "seared_small_bricks_slab", "hephaestus:block/smeltery/seared/small_bricks", "hephaestus:block/seared_small_bricks"));
-        futures.addAll(searedSlab(cache, "seared_square_bricks_slab", "hephaestus:block/smeltery/seared/square_bricks", "hephaestus:block/seared_square_bricks"));
-        futures.addAll(searedSlab(cache, "seared_tile_slab", "hephaestus:block/smeltery/seared/tile", "hephaestus:block/seared_tile"));
-
-        futures.addAll(searedWall(cache, "seared_stone_wall", "hephaestus:block/smeltery/seared/stone"));
-        futures.addAll(searedWall(cache, "seared_cobble_wall", "hephaestus:block/smeltery/seared/cobble"));
-        futures.addAll(searedWall(cache, "seared_paver_wall", "hephaestus:block/smeltery/seared/paver"));
-        futures.addAll(searedWall(cache, "seared_bricks_wall", "hephaestus:block/smeltery/seared/bricks"));
-        futures.addAll(searedWall(cache, "seared_cracked_bricks_wall", "hephaestus:block/smeltery/seared/cracked_bricks"));
-        futures.addAll(searedWall(cache, "seared_fancy_bricks_wall", "hephaestus:block/smeltery/seared/fancy_bricks"));
-        futures.addAll(searedWall(cache, "seared_triangle_bricks_wall", "hephaestus:block/smeltery/seared/triangle_bricks"));
-        futures.addAll(searedWall(cache, "seared_creeper_wall", "hephaestus:block/smeltery/seared/creeper"));
-        futures.addAll(searedWall(cache, "seared_road_wall", "hephaestus:block/smeltery/seared/road"));
-        futures.addAll(searedWall(cache, "seared_small_bricks_wall", "hephaestus:block/smeltery/seared/small_bricks"));
-        futures.addAll(searedWall(cache, "seared_square_bricks_wall", "hephaestus:block/smeltery/seared/square_bricks"));
-        futures.addAll(searedWall(cache, "seared_tile_wall", "hephaestus:block/smeltery/seared/tile"));
-
-        return CompletableFuture.allOf(futures.toArray(CompletableFuture[]::new));
+        for (String variant : SEARED_VARIANTS) {
+            String tex = ref("block/smeltery/seared/" + variant);
+            searedStairs("seared_" + variant + "_stairs", tex);
+            searedSlab("seared_" + variant + "_slab", tex, ref("block/seared_" + variant));
+            searedWall("seared_" + variant + "_wall", tex);
+        }
     }
 
-    @Override
-    public String getName() { return "Hephaestus Models"; }
-
-    private JsonObject blockModel(String tex) {
-        JsonObject j = new JsonObject();
-        j.addProperty("parent", "minecraft:block/cube_all");
-        JsonObject t = new JsonObject();
-        t.addProperty("all", TitamMods.MODID + ":" + tex);
-        j.add("textures", t);
-        return j;
-    }
-
-    private JsonObject glassBlockModel(String tex) {
-        JsonObject j = new JsonObject();
-        j.addProperty("parent", "minecraft:block/glass");
-        j.addProperty("ambientocclusion", false);
-        JsonObject t = new JsonObject();
-        t.addProperty("all", TitamMods.MODID + ":" + tex);
-        j.add("textures", t);
-        return j;
-    }
-
-    private JsonObject glassItemModel(String name, String tex) {
-        JsonObject j = new JsonObject();
-        j.addProperty("parent", "minecraft:item/generated");
-        JsonObject t = new JsonObject();
-        t.addProperty("layer0", TitamMods.MODID + ":" + tex);
-        j.add("textures", t);
-        return j;
-    }
-
-    private JsonObject flatItemModel(String name) {
-        JsonObject j = new JsonObject();
-        j.addProperty("parent", "minecraft:item/generated");
-        JsonObject t = new JsonObject();
-        t.addProperty("layer0", TitamMods.MODID + ":item/" + name);
-        j.add("textures", t);
-        return j;
+    private void fluid(String name) {
+        assets(BLOCKSTATES, name + "_block", blockstate(name + "_block"));
+        assets(ITEMS, name + "_bucket", fluidContainerItem(name));
     }
 
     private JsonObject blockstate(String name) {
-        JsonObject j = new JsonObject();
-        JsonObject v = new JsonObject();
-        JsonObject m = new JsonObject();
-        m.addProperty("model", TitamMods.MODID + ":block/" + name);
-        v.add("", m);
-        j.add("variants", v);
-        return j;
+        return variants(Map.of("", variant(ref("block/" + name), 0, 0, false)));
     }
 
-    private JsonObject blockClientItem(String name) {
-        JsonObject j = new JsonObject();
-        JsonObject m = new JsonObject();
-        m.addProperty("type", "minecraft:model");
-        m.addProperty("model", TitamMods.MODID + ":block/" + name);
-        j.add("model", m);
-        return j;
+    private static JsonObject variant(String model, int x, int y, boolean uvlock) {
+        JsonObject json = new JsonObject();
+        json.addProperty("model", model);
+        if (x != 0) json.addProperty("x", x);
+        if (y != 0) json.addProperty("y", y);
+        if (uvlock) json.addProperty("uvlock", true);
+        return json;
     }
 
-    private JsonObject glassClientItem(String name) {
-        JsonObject j = new JsonObject();
-        JsonObject m = new JsonObject();
-        m.addProperty("type", "minecraft:model");
-        m.addProperty("model", TitamMods.MODID + ":item/" + name);
-        j.add("model", m);
-        return j;
+    private static JsonObject variants(Map<String, JsonObject> entries) {
+        JsonObject variants = new JsonObject();
+        entries.forEach(variants::add);
+        JsonObject json = new JsonObject();
+        json.add("variants", variants);
+        return json;
     }
 
-    private JsonObject flatClientItem(String name) {
-        JsonObject j = new JsonObject();
-        JsonObject m = new JsonObject();
-        m.addProperty("type", "minecraft:model");
-        m.addProperty("model", TitamMods.MODID + ":item/" + name);
-        j.add("model", m);
-        return j;
-    }
-
-    private JsonObject complexBlockClientItem(String name) {
-        JsonObject j = new JsonObject();
-        JsonObject m = new JsonObject();
-        m.addProperty("type",  "minecraft:model");
-        m.addProperty("model", TitamMods.MODID + ":item/" + name);
-        j.add("model", m);
-        return j;
-    }
-
-    private JsonObject fluidAtlas() {
-        JsonObject j = new JsonObject();
-        JsonArray sources = new JsonArray();
+    private static JsonObject fluidAtlas() {
         JsonObject dir = new JsonObject();
         dir.addProperty("type", "directory");
         dir.addProperty("source", "fluid");
         dir.addProperty("prefix", "fluid/");
+        JsonArray sources = new JsonArray();
         sources.add(dir);
-        j.add("sources", sources);
-        return j;
+        JsonObject json = new JsonObject();
+        json.add("sources", sources);
+        return json;
     }
 
-    private JsonObject fluidContainerItem(String fluidRegistryName) {
-        JsonObject j = new JsonObject();
+    private JsonObject fluidContainerItem(String fluid) {
         JsonObject model = new JsonObject();
         model.addProperty("type", "neoforge:fluid_container");
-        model.addProperty("fluid", TitamMods.MODID + ":" + fluidRegistryName);
+        model.addProperty("fluid", ref(fluid));
         model.addProperty("apply_fluid_luminosity", false);
-        JsonObject textures = new JsonObject();
-        textures.addProperty("base",     "minecraft:item/bucket");
-        textures.addProperty("fluid",    "neoforge:item/mask/bucket_fluid");
-        textures.addProperty("particle", "minecraft:item/bucket");
-        model.add("textures", textures);
-        j.add("model", model);
-        return j;
+        model.add("textures", DataJson.object(Map.of(
+                "base", "minecraft:item/bucket",
+                "fluid", "neoforge:item/mask/bucket_fluid",
+                "particle", "minecraft:item/bucket")));
+        JsonObject json = new JsonObject();
+        json.add("model", model);
+        return json;
     }
 
-    private JsonObject tankClientItem(String name, String modelPath) {
-        String fullModel = TitamMods.MODID + ":" + modelPath;
-        JsonObject j = new JsonObject();
+    private JsonObject tankClientItem(String modelPath) {
+        String model = ref(modelPath);
+        JsonObject special = DataJson.clientSpecial(model, ref("seared_tank_fluid")).getAsJsonObject("model");
+        JsonObject regular = DataJson.clientModel(model).getAsJsonObject("model");
+        JsonArray models = new JsonArray();
+        models.add(special);
+        models.add(regular);
         JsonObject composite = new JsonObject();
         composite.addProperty("type", "minecraft:composite");
-        JsonArray models = new JsonArray();
-        JsonObject special = new JsonObject();
-        special.addProperty("type", "minecraft:special");
-        special.addProperty("base", fullModel);
-        JsonObject specialModel = new JsonObject();
-        specialModel.addProperty("type", TitamMods.MODID + ":seared_tank_fluid");
-        special.add("model", specialModel);
-        models.add(special);
-        JsonObject regular = new JsonObject();
-        regular.addProperty("type", "minecraft:model");
-        regular.addProperty("model", fullModel);
-        models.add(regular);
         composite.add("models", models);
-        j.add("model", composite);
-        return j;
+        JsonObject json = new JsonObject();
+        json.add("model", composite);
+        return json;
     }
 
     private JsonObject tankBlockstate(String modelPath) {
-        String fullModel = TitamMods.MODID + ":" + modelPath;
-        JsonObject j = new JsonObject();
-        JsonObject variants = new JsonObject();
-        JsonObject model = new JsonObject();
-        model.addProperty("model", fullModel);
-        variants.add("emits_light=false", model);
-        variants.add("emits_light=true",  model);
-        j.add("variants", variants);
-        return j;
+        JsonObject model = variant(ref(modelPath), 0, 0, false);
+        return variants(Map.of("emits_light=false", model, "emits_light=true", model));
     }
 
-    private Identifier id(String name) {
-        return Identifier.fromNamespaceAndPath(TitamMods.MODID, name);
-    }
-
-    private CompletableFuture<?> save(CachedOutput cache, JsonObject json, Path path) {
-        return DataProvider.saveStable(cache, json, path);
-    }
-
-    private List<CompletableFuture<?>> searedStairs(CachedOutput cache, String name, String tex) {
-        Identifier id = id(name);
-        return List.of(
-                save(cache, stairsBlockstate(name),           blockstatePath.json(id)),
-                save(cache, stairsModel(name, tex, ""),       modelBlockPath.json(Identifier.fromNamespaceAndPath(TitamMods.MODID, name))),
-                save(cache, stairsModel(name, tex, "_inner"), modelBlockPath.json(Identifier.fromNamespaceAndPath(TitamMods.MODID, name + "_inner"))),
-                save(cache, stairsModel(name, tex, "_outer"), modelBlockPath.json(Identifier.fromNamespaceAndPath(TitamMods.MODID, name + "_outer"))),
-                save(cache, blockClientItem(name),            itemPath.json(id))
-        );
-    }
-
-    private List<CompletableFuture<?>> searedSlab(CachedOutput cache, String name, String tex, String fullBlock) {
-        Identifier id = id(name);
-        return List.of(
-                save(cache, slabBlockstate(name, fullBlock),      blockstatePath.json(id)),
-                save(cache, slabModel(name, tex, ""),             modelBlockPath.json(Identifier.fromNamespaceAndPath(TitamMods.MODID, name))),
-                save(cache, slabModel(name, tex, "_top"),         modelBlockPath.json(Identifier.fromNamespaceAndPath(TitamMods.MODID, name + "_top"))),
-                save(cache, blockClientItem(name),                itemPath.json(id))
-        );
-    }
-
-    private List<CompletableFuture<?>> searedWall(CachedOutput cache, String name, String tex) {
-        Identifier id = id(name);
-        return List.of(
-                save(cache, wallBlockstate(name),                        blockstatePath.json(id)),
-                save(cache, wallModel(name, tex, "_post"),               modelBlockPath.json(Identifier.fromNamespaceAndPath(TitamMods.MODID, name + "_post"))),
-                save(cache, wallModel(name, tex, "_side"),               modelBlockPath.json(Identifier.fromNamespaceAndPath(TitamMods.MODID, name + "_side"))),
-                save(cache, wallModel(name, tex, "_side_tall"),          modelBlockPath.json(Identifier.fromNamespaceAndPath(TitamMods.MODID, name + "_side_tall"))),
-                save(cache, wallInventoryModel(name, tex),               modelBlockPath.json(Identifier.fromNamespaceAndPath(TitamMods.MODID, name + "_inventory"))),
-                save(cache, wallClientItem(name),                        itemPath.json(id))
-        );
-    }
-
-    private com.google.gson.JsonObject stairsBlockstate(String name) {
-        var j = new com.google.gson.JsonObject();
-        var variants = new com.google.gson.JsonObject();
-        String base  = "hephaestus:block/" + name;
+    private void searedStairs(String name, String tex) {
+        String base = ref("block/" + name);
         String inner = base + "_inner";
         String outer = base + "_outer";
         Object[][] table = {
-                {"east","bottom","inner_left",  inner, 0,   270, true },
-                {"east","bottom","inner_right", inner, 0,   0,   false},
-                {"east","bottom","outer_left",  outer, 0,   270, true },
-                {"east","bottom","outer_right", outer, 0,   0,   false},
-                {"east","bottom","straight",    base,  0,   0,   false},
-                {"east","top",   "inner_left",  inner, 180, 0,   true },
-                {"east","top",   "inner_right", inner, 180, 90,  true },
-                {"east","top",   "outer_left",  outer, 180, 0,   true },
-                {"east","top",   "outer_right", outer, 180, 90,  true },
-                {"east","top",   "straight",    base,  180, 0,   true },
-                {"north","bottom","inner_left",  inner, 0,   180, true },
-                {"north","bottom","inner_right", inner, 0,   270, true },
-                {"north","bottom","outer_left",  outer, 0,   180, true },
-                {"north","bottom","outer_right", outer, 0,   270, true },
-                {"north","bottom","straight",    base,  0,   270, true },
-                {"north","top",   "inner_left",  inner, 180, 270, true },
-                {"north","top",   "inner_right", inner, 180, 0,   true },
-                {"north","top",   "outer_left",  outer, 180, 270, true },
-                {"north","top",   "outer_right", outer, 180, 0,   true },
-                {"north","top",   "straight",    base,  180, 270, true },
-                {"south","bottom","inner_left",  inner, 0,   0,   false},
-                {"south","bottom","inner_right", inner, 0,   90,  false},
-                {"south","bottom","outer_left",  outer, 0,   0,   false},
-                {"south","bottom","outer_right", outer, 0,   90,  false},
-                {"south","bottom","straight",    base,  0,   90,  false},
-                {"south","top",   "inner_left",  inner, 180, 90,  true },
-                {"south","top",   "inner_right", inner, 180, 180, true },
-                {"south","top",   "outer_left",  outer, 180, 90,  true },
-                {"south","top",   "outer_right", outer, 180, 180, true },
-                {"south","top",   "straight",    base,  180, 90,  true },
-                {"west","bottom","inner_left",  inner, 0,   90,  false},
-                {"west","bottom","inner_right", inner, 0,   180, true },
-                {"west","bottom","outer_left",  outer, 0,   90,  false},
-                {"west","bottom","outer_right", outer, 0,   180, true },
-                {"west","bottom","straight",    base,  0,   180, true },
-                {"west","top",   "inner_left",  inner, 180, 180, true },
-                {"west","top",   "inner_right", inner, 180, 270, true },
-                {"west","top",   "outer_left",  outer, 180, 180, true },
-                {"west","top",   "outer_right", outer, 180, 270, true },
-                {"west","top",   "straight",    base,  180, 180, true },
+                {"east",  "bottom", "inner_left",  inner, 0,   270, true },
+                {"east",  "bottom", "inner_right", inner, 0,   0,   false},
+                {"east",  "bottom", "outer_left",  outer, 0,   270, true },
+                {"east",  "bottom", "outer_right", outer, 0,   0,   false},
+                {"east",  "bottom", "straight",    base,  0,   0,   false},
+                {"east",  "top",    "inner_left",  inner, 180, 0,   true },
+                {"east",  "top",    "inner_right", inner, 180, 90,  true },
+                {"east",  "top",    "outer_left",  outer, 180, 0,   true },
+                {"east",  "top",    "outer_right", outer, 180, 90,  true },
+                {"east",  "top",    "straight",    base,  180, 0,   true },
+                {"north", "bottom", "inner_left",  inner, 0,   180, true },
+                {"north", "bottom", "inner_right", inner, 0,   270, true },
+                {"north", "bottom", "outer_left",  outer, 0,   180, true },
+                {"north", "bottom", "outer_right", outer, 0,   270, true },
+                {"north", "bottom", "straight",    base,  0,   270, true },
+                {"north", "top",    "inner_left",  inner, 180, 270, true },
+                {"north", "top",    "inner_right", inner, 180, 0,   true },
+                {"north", "top",    "outer_left",  outer, 180, 270, true },
+                {"north", "top",    "outer_right", outer, 180, 0,   true },
+                {"north", "top",    "straight",    base,  180, 270, true },
+                {"south", "bottom", "inner_left",  inner, 0,   0,   false},
+                {"south", "bottom", "inner_right", inner, 0,   90,  false},
+                {"south", "bottom", "outer_left",  outer, 0,   0,   false},
+                {"south", "bottom", "outer_right", outer, 0,   90,  false},
+                {"south", "bottom", "straight",    base,  0,   90,  false},
+                {"south", "top",    "inner_left",  inner, 180, 90,  true },
+                {"south", "top",    "inner_right", inner, 180, 180, true },
+                {"south", "top",    "outer_left",  outer, 180, 90,  true },
+                {"south", "top",    "outer_right", outer, 180, 180, true },
+                {"south", "top",    "straight",    base,  180, 90,  true },
+                {"west",  "bottom", "inner_left",  inner, 0,   90,  false},
+                {"west",  "bottom", "inner_right", inner, 0,   180, true },
+                {"west",  "bottom", "outer_left",  outer, 0,   90,  false},
+                {"west",  "bottom", "outer_right", outer, 0,   180, true },
+                {"west",  "bottom", "straight",    base,  0,   180, true },
+                {"west",  "top",    "inner_left",  inner, 180, 180, true },
+                {"west",  "top",    "inner_right", inner, 180, 270, true },
+                {"west",  "top",    "outer_left",  outer, 180, 180, true },
+                {"west",  "top",    "outer_right", outer, 180, 270, true },
+                {"west",  "top",    "straight",    base,  180, 180, true },
         };
-        for (var row : table) {
-            String key = "facing=" + row[0] + ",half=" + row[1] + ",shape=" + row[2];
-            var model = new com.google.gson.JsonObject();
-            model.addProperty("model", (String) row[3]);
-            int x = (int) row[4], y = (int) row[5];
-            boolean uv = (boolean) row[6];
-            if (x != 0) model.addProperty("x", x);
-            if (y != 0) model.addProperty("y", y);
-            if (uv)     model.addProperty("uvlock", true);
-            variants.add(key, model);
+        JsonObject variants = new JsonObject();
+        for (Object[] row : table) {
+            variants.add("facing=" + row[0] + ",half=" + row[1] + ",shape=" + row[2],
+                    variant((String) row[3], (int) row[4], (int) row[5], (boolean) row[6]));
         }
-        j.add("variants", variants);
-        return j;
+        JsonObject blockstate = new JsonObject();
+        blockstate.add("variants", variants);
+
+        Map<String, String> textures = Map.of("bottom", tex, "top", tex, "side", tex);
+        assets(BLOCKSTATES, name, blockstate);
+        assets(BLOCK_MODELS, name, DataJson.model("minecraft:block/stairs", textures));
+        assets(BLOCK_MODELS, name + "_inner", DataJson.model("minecraft:block/inner_stairs", textures));
+        assets(BLOCK_MODELS, name + "_outer", DataJson.model("minecraft:block/outer_stairs", textures));
+        assets(ITEMS, name, DataJson.clientModel(ref("block/" + name)));
     }
 
-    private com.google.gson.JsonObject stairsModel(String name, String tex, String suffix) {
-        var j = new com.google.gson.JsonObject();
-        String parent = suffix.isEmpty() ? "minecraft:block/stairs"
-                : suffix.equals("_inner") ? "minecraft:block/inner_stairs"
-                : "minecraft:block/outer_stairs";
-        j.addProperty("parent", parent);
-        var textures = new com.google.gson.JsonObject();
-        textures.addProperty("bottom", tex);
-        textures.addProperty("top",    tex);
-        textures.addProperty("side",   tex);
-        j.add("textures", textures);
-        return j;
+    private void searedSlab(String name, String tex, String fullBlock) {
+        Map<String, String> textures = Map.of("bottom", tex, "top", tex, "side", tex);
+        assets(BLOCKSTATES, name, variants(Map.of(
+                "type=bottom", variant(ref("block/" + name), 0, 0, false),
+                "type=top", variant(ref("block/" + name + "_top"), 0, 0, false),
+                "type=double", variant(fullBlock, 0, 0, false))));
+        assets(BLOCK_MODELS, name, DataJson.model("minecraft:block/slab", textures));
+        assets(BLOCK_MODELS, name + "_top", DataJson.model("minecraft:block/slab_top", textures));
+        assets(ITEMS, name, DataJson.clientModel(ref("block/" + name)));
     }
 
-    private com.google.gson.JsonObject slabBlockstate(String name, String fullBlock) {
-        var j = new com.google.gson.JsonObject();
-        var variants = new com.google.gson.JsonObject();
-        var bottom = new com.google.gson.JsonObject(); bottom.addProperty("model", "hephaestus:block/" + name);
-        var top    = new com.google.gson.JsonObject(); top.addProperty("model",    "hephaestus:block/" + name + "_top");
-        var dbl    = new com.google.gson.JsonObject(); dbl.addProperty("model",    fullBlock);
-        variants.add("type=bottom", bottom);
-        variants.add("type=top",    top);
-        variants.add("type=double", dbl);
-        j.add("variants", variants);
-        return j;
-    }
-
-    private com.google.gson.JsonObject slabModel(String name, String tex, String suffix) {
-        var j = new com.google.gson.JsonObject();
-        j.addProperty("parent", suffix.isEmpty() ? "minecraft:block/slab" : "minecraft:block/slab_top");
-        var textures = new com.google.gson.JsonObject();
-        textures.addProperty("bottom", tex);
-        textures.addProperty("top",    tex);
-        textures.addProperty("side",   tex);
-        j.add("textures", textures);
-        return j;
-    }
-
-    private com.google.gson.JsonObject wallBlockstate(String name) {
-        var j = new com.google.gson.JsonObject();
-        var mp = new com.google.gson.JsonObject();
-        var apply = new com.google.gson.JsonObject();
-        apply.addProperty("model", "hephaestus:block/" + name + "_post");
-        var when = new com.google.gson.JsonObject();
-        when.addProperty("up", "true");
-        var postEntry = new com.google.gson.JsonObject();
-        postEntry.add("when", when); postEntry.add("apply", apply);
-        var multipart = new com.google.gson.JsonArray();
-        var post = new com.google.gson.JsonObject();
-        post.add("apply", apply);
+    private void searedWall(String name, String tex) {
+        JsonArray multipart = new JsonArray();
+        JsonObject post = new JsonObject();
+        post.add("apply", variant(ref("block/" + name + "_post"), 0, 0, false));
         multipart.add(post);
-        String[][] sides = {{"north","0"},{"east","90"},{"south","180"},{"west","270"}};
-        for (var s : sides) {
-            var sideApply = new com.google.gson.JsonObject();
-            sideApply.addProperty("model", "hephaestus:block/" + name + "_side");
-            if (!s[1].equals("0")) sideApply.addProperty("y", Integer.parseInt(s[1]));
-            sideApply.addProperty("uvlock", true);
-            var sideWhen = new com.google.gson.JsonObject();
-            sideWhen.addProperty(s[0], "low");
-            var sideEntry = new com.google.gson.JsonObject();
-            sideEntry.add("when", sideWhen); sideEntry.add("apply", sideApply);
-            multipart.add(sideEntry);
-            var tallApply = new com.google.gson.JsonObject();
-            tallApply.addProperty("model", "hephaestus:block/" + name + "_side_tall");
-            if (!s[1].equals("0")) tallApply.addProperty("y", Integer.parseInt(s[1]));
-            tallApply.addProperty("uvlock", true);
-            var tallWhen = new com.google.gson.JsonObject();
-            tallWhen.addProperty(s[0], "tall");
-            var tallEntry = new com.google.gson.JsonObject();
-            tallEntry.add("when", tallWhen); tallEntry.add("apply", tallApply);
-            multipart.add(tallEntry);
+        String[] sides = {"north", "east", "south", "west"};
+        for (int i = 0; i < sides.length; i++) {
+            multipart.add(wallPart(sides[i], "low", ref("block/" + name + "_side"), i * 90));
+            multipart.add(wallPart(sides[i], "tall", ref("block/" + name + "_side_tall"), i * 90));
         }
-        j.add("multipart", multipart);
-        return j;
+        JsonObject blockstate = new JsonObject();
+        blockstate.add("multipart", multipart);
+
+        Map<String, String> textures = Map.of("wall", tex);
+        assets(BLOCKSTATES, name, blockstate);
+        assets(BLOCK_MODELS, name + "_post", DataJson.model("minecraft:block/template_wall_post", textures));
+        assets(BLOCK_MODELS, name + "_side", DataJson.model("minecraft:block/template_wall_side", textures));
+        assets(BLOCK_MODELS, name + "_side_tall", DataJson.model("minecraft:block/template_wall_side_tall", textures));
+        assets(BLOCK_MODELS, name + "_inventory", DataJson.model("minecraft:block/wall_inventory", textures));
+        assets(ITEMS, name, DataJson.clientModel(ref("block/" + name + "_inventory")));
     }
 
-    private com.google.gson.JsonObject wallModel(String name, String tex, String suffix) {
-        var j = new com.google.gson.JsonObject();
-        String parent = switch (suffix) {
-            case "_post"      -> "minecraft:block/template_wall_post";
-            case "_side"      -> "minecraft:block/template_wall_side";
-            case "_side_tall" -> "minecraft:block/template_wall_side_tall";
-            default           -> "minecraft:block/template_wall_post";
-        };
-        j.addProperty("parent", parent);
-        var textures = new com.google.gson.JsonObject();
-        textures.addProperty("wall", tex);
-        j.add("textures", textures);
-        return j;
+    private static JsonObject wallPart(String side, String height, String model, int y) {
+        JsonObject when = new JsonObject();
+        when.addProperty(side, height);
+        JsonObject part = new JsonObject();
+        part.add("when", when);
+        part.add("apply", variant(model, 0, y, true));
+        return part;
     }
 
-    private com.google.gson.JsonObject wallInventoryModel(String name, String tex) {
-        var j = new com.google.gson.JsonObject();
-        j.addProperty("parent", "minecraft:block/wall_inventory");
-        var textures = new com.google.gson.JsonObject();
-        textures.addProperty("wall", tex);
-        j.add("textures", textures);
-        return j;
-    }
+    private void searedLadder() {
+        Map<String, String> textures = Map.of(
+                "top", ref("block/smeltery/seared/fancy_bricks"),
+                "side", ref("block/smeltery/seared/ladder"),
+                "bottom", ref("block/smeltery/seared/ladder"));
 
-    private com.google.gson.JsonObject wallClientItem(String name) {
-        var j = new com.google.gson.JsonObject();
-        var model = new com.google.gson.JsonObject();
-        model.addProperty("type", "minecraft:model");
-        model.addProperty("model", "hephaestus:block/" + name + "_inventory");
-        j.add("model", model);
-        return j;
-    }
-
-    private List<CompletableFuture<?>> searedLadder(CachedOutput cache) {
-        String tex = "hephaestus:block/smeltery/seared/ladder";
-        String texTop = "hephaestus:block/smeltery/seared/fancy_bricks";
-
-        var modelNormal = new com.google.gson.JsonObject();
-        modelNormal.addProperty("parent", "hephaestus:block/template/ladder");
-        var texN = new com.google.gson.JsonObject();
-        texN.addProperty("top", texTop);
-        texN.addProperty("side", tex);
-        texN.addProperty("bottom", tex);
-        modelNormal.add("textures", texN);
-
-        var modelBase = new com.google.gson.JsonObject();
-        modelBase.addProperty("parent", "hephaestus:block/template/ladder_base");
-        var texB = new com.google.gson.JsonObject();
-        texB.addProperty("top", texTop);
-        texB.addProperty("side", tex);
-        texB.addProperty("bottom", tex);
-        modelBase.add("textures", texB);
-
-        var bs = new com.google.gson.JsonObject();
-        var variants = new com.google.gson.JsonObject();
-        int[][] facings = {{0, 0}, {90, 270}, {180, 0}, {270, 90}};
+        JsonObject variants = new JsonObject();
         String[] dirs = {"north", "east", "south", "west"};
-        int[] yRots = {0, 90, 180, 270};
-        for (int i = 0; i < 4; i++) {
-            for (boolean bot : new boolean[]{true, false}) {
-                var v = new com.google.gson.JsonObject();
-                v.addProperty("model", bot
-                        ? "hephaestus:block/seared_ladder_base"
-                        : "hephaestus:block/seared_ladder");
-                if (yRots[i] != 0) v.addProperty("y", yRots[i]);
-                variants.add("bottom=" + bot + ",facing=" + dirs[i], v);
+        for (int i = 0; i < dirs.length; i++) {
+            for (boolean bottom : new boolean[]{true, false}) {
+                variants.add("bottom=" + bottom + ",facing=" + dirs[i],
+                        variant(ref(bottom ? "block/seared_ladder_base" : "block/seared_ladder"), 0, i * 90, false));
             }
         }
-        bs.add("variants", variants);
+        JsonObject blockstate = new JsonObject();
+        blockstate.add("variants", variants);
 
-        Identifier ladId = id("seared_ladder");
-        Identifier ladBaseId = Identifier.fromNamespaceAndPath(TitamMods.MODID, "seared_ladder_base");
-
-        return List.of(
-                save(cache, bs, blockstatePath.json(ladId)),
-                save(cache, modelNormal, modelBlockPath.json(ladId)),
-                save(cache, modelBase, modelBlockPath.json(ladBaseId)),
-                save(cache, blockClientItem("seared_ladder"), itemPath.json(ladId))
-        );
+        assets(BLOCKSTATES, "seared_ladder", blockstate);
+        assets(BLOCK_MODELS, "seared_ladder", DataJson.model(ref("block/template/ladder"), textures));
+        assets(BLOCK_MODELS, "seared_ladder_base", DataJson.model(ref("block/template/ladder_base"), textures));
+        assets(ITEMS, "seared_ladder", DataJson.clientModel(ref("block/seared_ladder")));
     }
-
 }

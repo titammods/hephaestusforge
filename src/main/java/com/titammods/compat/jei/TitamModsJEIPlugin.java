@@ -1,7 +1,7 @@
 package com.titammods.compat.jei;
 
 import com.titammods.TitamMods;
-import com.titammods.client.ClientRecipes;
+import com.titammods.titamlib.client.ClientRecipes;
 import com.titammods.setup.ModBlocks;
 import com.titammods.setup.ModRecipes;
 import mezz.jei.api.IModPlugin;
@@ -71,7 +71,7 @@ public class TitamModsJEIPlugin implements IModPlugin {
 
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
-        RecipeMap recipes = ClientRecipes.getRecipes();
+        RecipeMap recipes = java.util.Objects.requireNonNullElse(ClientRecipes.get(), RecipeMap.EMPTY);
 
         List<ModRecipes.MeltingRecipe> melting = recipes
                 .byType(ModRecipes.MELTING_TYPE.get())

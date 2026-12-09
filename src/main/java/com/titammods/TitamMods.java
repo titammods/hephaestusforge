@@ -5,6 +5,7 @@ import com.titammods.common.blockentities.module.EntityMeltingModule;
 import com.titammods.datagen.DataGenerators;
 import com.titammods.registry.HephaestusFluids;
 import com.titammods.setup.*;
+import com.titammods.titamlib.recipe.RecipeSync;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
@@ -49,13 +50,13 @@ public class TitamMods {
 
         DataGenerators.register(modEventBus);
 
-        NeoForge.EVENT_BUS.addListener(
-                (OnDatapackSyncEvent e) -> {
-                    EntityMeltingModule.invalidateCache();
-                    e.sendRecipes(ModRecipes.MELTING_TYPE.get(), ModRecipes.ALLOY_TYPE.get(),
-                            ModRecipes.CASTING_TABLE_TYPE.get(), ModRecipes.CASTING_BASIN_TYPE.get(),
-                            ModRecipes.ENTITY_MELTING_TYPE.get());
-                });
+        RecipeSync.register(ModRecipes.MELTING_TYPE);
+        RecipeSync.register(ModRecipes.ALLOY_TYPE);
+        RecipeSync.register(ModRecipes.CASTING_TABLE_TYPE);
+        RecipeSync.register(ModRecipes.CASTING_BASIN_TYPE);
+        RecipeSync.register(ModRecipes.ENTITY_MELTING_TYPE);
+
+        NeoForge.EVENT_BUS.addListener((OnDatapackSyncEvent e) -> EntityMeltingModule.invalidateCache());
     }
 
 }
