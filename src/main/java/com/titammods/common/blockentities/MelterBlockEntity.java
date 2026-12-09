@@ -6,6 +6,8 @@ import com.titammods.common.blocks.SearedMachineBlock;
 import com.titammods.menu.MelterMenu;
 import com.titammods.setup.ModBlockEntities;
 import com.titammods.setup.ModRecipes;
+import com.titammods.titamlib.transfer.TransactionalFluidTank;
+import com.titammods.titamlib.transfer.TransactionalItemHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;

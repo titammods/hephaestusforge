@@ -3,6 +3,7 @@ package com.titammods.client.screen;
 import com.titammods.TitamMods;
 import com.titammods.common.blockentities.SearedTankBlockEntity;
 import com.titammods.menu.MelterMenu;
+import com.titammods.titamlib.fluid.FluidUnits;
 import com.titammods.titamlib.tooltip.TooltipKey;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;

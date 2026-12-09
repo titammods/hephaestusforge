@@ -3,6 +3,7 @@ package com.titammods.common.blockentities;
 import com.titammods.common.recipe.HephaestusRecipeCache;
 import com.titammods.setup.ModBlockEntities;
 import com.titammods.setup.ModRecipes;
+import com.titammods.titamlib.transfer.TransactionalFluidTank;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;

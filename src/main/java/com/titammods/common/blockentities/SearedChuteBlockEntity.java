@@ -2,6 +2,7 @@ package com.titammods.common.blockentities;
 
 import com.titammods.common.blockentities.multiblock.IDisplayFluidListener;
 import com.titammods.setup.ModBlockEntities;
+import com.titammods.titamlib.transfer.TransactionalItemHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
