@@ -92,6 +92,7 @@ public class SmelteryScreen extends AbstractContainerScreen<SmelteryMenu> {
     @SuppressWarnings("removal")
     @Override
     public void extractBackground(GuiGraphicsExtractor graphics, int mx, int my, float partial) {
+        super.extractBackground(graphics, mx, my, partial);
         int x = this.leftPos;
         int y = this.topPos;
 

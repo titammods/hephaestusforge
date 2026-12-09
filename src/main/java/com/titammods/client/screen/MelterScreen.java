@@ -45,6 +45,7 @@ public class MelterScreen extends AbstractContainerScreen<MelterMenu> {
     @SuppressWarnings("removal")
     @Override
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        super.extractBackground(graphics, mouseX, mouseY, partialTick);
         int x = (width - imageWidth) / 2;
         int y = (height - imageHeight) / 2;
 
