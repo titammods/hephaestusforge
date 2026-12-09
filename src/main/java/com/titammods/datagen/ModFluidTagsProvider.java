@@ -2,8 +2,8 @@ package com.titammods.datagen;
 
 import com.titammods.TitamMods;
 import com.titammods.registry.HephaestusFluids;
-import com.titammods.registry.fluids.MoltenFluidSet;
 import com.titammods.setup.ModFluids;
+import com.titammods.titamlib.fluid.FluidSet;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
@@ -26,7 +26,7 @@ public class ModFluidTagsProvider extends FluidTagsProvider {
         for (HephaestusFluids.Material mat : HephaestusFluids.Material.values()) {
             String path = "molten_" + mat.name;
             TagKey<Fluid> local = fTag(TitamMods.MODID, path);
-            MoltenFluidSet set = HephaestusFluids.SETS.get(mat);
+            FluidSet set = HephaestusFluids.SETS.get(mat);
             if (mat.requiredMod == null && set != null) {
                 tag(local).add(set.source.get()).add(set.flowing.get());
             } else {
@@ -36,7 +36,7 @@ public class ModFluidTagsProvider extends FluidTagsProvider {
             tag(fTag("c", commonName(mat, path))).addTag(local);
         }
 
-        for (ModFluids.MoltenFluid fluid : List.of(
+        for (FluidSet fluid : List.of(
                 ModFluids.MOLTEN_COBALT,
                 ModFluids.MOLTEN_QUARTZ,
                 ModFluids.MOLTEN_DIAMOND,

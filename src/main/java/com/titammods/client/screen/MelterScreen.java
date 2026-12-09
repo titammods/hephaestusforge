@@ -196,7 +196,7 @@ public class MelterScreen extends AbstractContainerScreen<MelterMenu> {
                 r = (color >> 16) & 0xFF;
                 g = (color >>  8) & 0xFF;
                 b =  color        & 0xFF;
-            } else if (fluid.getFluidType() instanceof com.titammods.registry.fluids.MoltenFluidType mft) {
+            } else if (fluid.getFluidType() instanceof com.titammods.titamlib.fluid.HotFluidType mft) {
                 int color = mft.tintColor;
                 a = (color >> 24 & 0xFF); if (a == 0) a = 210;
                 r = (color >> 16) & 0xFF;

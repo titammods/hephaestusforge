@@ -1,6 +1,7 @@
 package com.titammods.registry;
 
-import com.titammods.registry.fluids.MoltenFluidSet;
+import com.titammods.setup.ModFluids;
+import com.titammods.titamlib.fluid.FluidSet;
 import net.neoforged.fml.ModList;
 
 import java.util.HashMap;
@@ -137,12 +138,12 @@ public class HephaestusFluids {
         }
     }
 
-    public static final Map<Material, MoltenFluidSet> SETS = new HashMap<>();
+    public static final Map<Material, FluidSet> SETS = new HashMap<>();
 
     public static void registerFluids() {
         for (Material mat : Material.values()) {
             if (!mat.isEnabled()) continue;
-            SETS.put(mat, new MoltenFluidSet(mat.name, mat.texture == null ? mat.color : 0xFFFFFFFF, mat.temperature));
+            SETS.put(mat, ModFluids.molten(mat.name, mat.texture == null ? mat.color : 0xFFFFFFFF, mat.temperature));
         }
     }
 }

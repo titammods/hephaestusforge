@@ -3,13 +3,13 @@ package com.titammods.client;
 import com.titammods.TitamMods;
 import com.titammods.common.blockentities.render.SearedTankRenderer;
 import com.titammods.registry.HephaestusFluids;
-import com.titammods.registry.fluids.MoltenFluidSet;
 import com.titammods.setup.ModBlockEntities;
 import com.titammods.setup.ModMenus;
 import com.titammods.setup.ModFluids;
+import com.titammods.titamlib.client.FluidModels;
+import com.titammods.titamlib.fluid.FluidSet;
 import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
-import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.resources.Identifier;
 import com.titammods.common.blockentities.render.MelterRenderer;
 import com.titammods.common.blockentities.render.SearedTankItemRenderer;
@@ -27,19 +27,9 @@ import com.titammods.common.blockentities.render.SmelteryControllerRenderer;
 
 public class ClientModEvents {
 
-    private static final Material MOLTEN_METAL_STILL =
-            new Material(Identifier.fromNamespaceAndPath(TitamMods.MODID, "fluid/liquid/molten_metal"));
-    private static final Material MOLTEN_METAL_FLOW =
-            new Material(Identifier.fromNamespaceAndPath(TitamMods.MODID, "fluid/liquid/molten_metal_flow"));
-    private static final FluidModel.Unbaked MOLTEN_METAL_MODEL =
-            new FluidModel.Unbaked(MOLTEN_METAL_STILL, MOLTEN_METAL_FLOW, null,
-                    fluid -> {
-                        net.neoforged.neoforge.fluids.FluidType ft = fluid.getFluidType();
-                        if (ft instanceof com.titammods.registry.fluids.MoltenFluidType mft) {
-                            return mft.tintColor;
-                        }
-                        return -1;
-                    });
+    private static final FluidModel.Unbaked MOLTEN_METAL_MODEL = FluidModels.tinted(
+            Identifier.fromNamespaceAndPath(TitamMods.MODID, "fluid/liquid/molten_metal"),
+            Identifier.fromNamespaceAndPath(TitamMods.MODID, "fluid/liquid/molten_metal_flow"));
 
     public static void register(IEventBus modEventBus) {
         modEventBus.addListener(ClientModEvents::onRegisterFluidModels);
@@ -51,31 +41,24 @@ public class ClientModEvents {
 
     private static void onRegisterFluidModels(RegisterFluidModelsEvent event) {
         for (HephaestusFluids.Material mat : HephaestusFluids.Material.values()) {
-            MoltenFluidSet set = HephaestusFluids.SETS.get(mat);
+            FluidSet set = HephaestusFluids.SETS.get(mat);
             if (set == null) continue;
             if (mat.texture != null) {
-                event.register(new FluidModel.Unbaked(
-                        new Material(Identifier.fromNamespaceAndPath(TitamMods.MODID, mat.texture + "/still")),
-                        new Material(Identifier.fromNamespaceAndPath(TitamMods.MODID, mat.texture + "/flowing")),
-                        null, null), set.source, set.flowing);
-                continue;
+                FluidModels.register(event, set, Identifier.fromNamespaceAndPath(TitamMods.MODID, mat.texture));
+            } else {
+                FluidModels.register(event, MOLTEN_METAL_MODEL, set);
             }
-            event.register(MOLTEN_METAL_MODEL, set.source, set.flowing);
         }
-        registerModFluid(event, ModFluids.MOLTEN_COBALT,   "fluid/molten/ore/cobalt");
-        registerModFluid(event, ModFluids.MOLTEN_QUARTZ,   "fluid/molten/ore/quartz");
-        registerModFluid(event, ModFluids.MOLTEN_DIAMOND,  "fluid/molten/ore/diamond");
-        registerModFluid(event, ModFluids.MOLTEN_EMERALD,  "fluid/molten/ore/emerald");
-        registerModFluid(event, ModFluids.MOLTEN_AMETHYST, "fluid/molten/ore/amethyst");
-        registerModFluid(event, ModFluids.MOLTEN_BLAZE,    "fluid/molten/blaze");
+        FluidModels.register(event, ModFluids.MOLTEN_COBALT,   id("fluid/molten/ore/cobalt"));
+        FluidModels.register(event, ModFluids.MOLTEN_QUARTZ,   id("fluid/molten/ore/quartz"));
+        FluidModels.register(event, ModFluids.MOLTEN_DIAMOND,  id("fluid/molten/ore/diamond"));
+        FluidModels.register(event, ModFluids.MOLTEN_EMERALD,  id("fluid/molten/ore/emerald"));
+        FluidModels.register(event, ModFluids.MOLTEN_AMETHYST, id("fluid/molten/ore/amethyst"));
+        FluidModels.register(event, ModFluids.MOLTEN_BLAZE,    id("fluid/molten/blaze"));
     }
 
-    private static void registerModFluid(RegisterFluidModelsEvent event,
-                                         ModFluids.MoltenFluid fluid, String base) {
-        event.register(new FluidModel.Unbaked(
-                new Material(Identifier.fromNamespaceAndPath(TitamMods.MODID, base + "/still")),
-                new Material(Identifier.fromNamespaceAndPath(TitamMods.MODID, base + "/flowing")),
-                null, null), fluid.source, fluid.flowing);
+    private static Identifier id(String path) {
+        return Identifier.fromNamespaceAndPath(TitamMods.MODID, path);
     }
 
     private static void onRegisterSpecialModelRenderer(RegisterSpecialModelRendererEvent event) {

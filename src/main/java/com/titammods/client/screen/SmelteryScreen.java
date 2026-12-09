@@ -414,7 +414,7 @@ public class SmelteryScreen extends AbstractContainerScreen<SmelteryMenu> {
                 int c = tintSrc.colorAsStack(fluid);
                 a = (c >> 24 & 0xFF); if (a == 0) a = 210;
                 r = (c >> 16) & 0xFF; g2 = (c >> 8) & 0xFF; b = c & 0xFF;
-            } else if (fluid.getFluidType() instanceof com.titammods.registry.fluids.MoltenFluidType mft) {
+            } else if (fluid.getFluidType() instanceof com.titammods.titamlib.fluid.HotFluidType mft) {
                 int c = mft.tintColor;
                 a = (c >> 24 & 0xFF); if (a == 0) a = 210;
                 r = (c >> 16) & 0xFF; g2 = (c >> 8) & 0xFF; b = c & 0xFF;
