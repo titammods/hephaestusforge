@@ -103,8 +103,14 @@ repositories {
     }
 }
 
+def titamlibLocalRepo = repositories.findByName("MavenLocal")?.url ?: new File(System.getProperty("user.home"), ".m2/repository").toURI()
+def titamlibLocal = new File(new File(titamlibLocalRepo), "com/titammods/titamlib/${titamlib_version}/titamlib-${titamlib_version}.jar").exists()
 dependencies {
-    implementation "com.titammods:titamlib:${titamlib_version}"
+    if (titamlibLocal) {
+        implementation "com.titammods:titamlib:${titamlib_version}"
+    } else {
+        implementation "curse.maven:titam-library-${titamlib_curse_project}:${titamlib_curse_file}"
+    }
 
     compileOnly "mezz.jei:jei-26.1.2-neoforge-api:${jei_version}"
     runtimeOnly "mezz.jei:jei-26.1.2-neoforge:${jei_version}"
